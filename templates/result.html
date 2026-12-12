@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Result Dashboard</title>
+
+<style>
+
+body{
+font-family:Segoe UI;
+background:#0f172a;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+height:100vh;
+}
+
+.card{
+background:#1e293b;
+padding:40px;
+border-radius:15px;
+width:400px;
+text-align:center;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:10px 0;
+border-radius:8px;
+border:none;
+}
+
+button{
+padding:10px 20px;
+border:none;
+border-radius:8px;
+background:#22c55e;
+color:white;
+cursor:pointer;
+}
+
+.result{
+margin-top:20px;
+text-align:left;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Result Dashboard</h2>
+
+<input id="name" placeholder="Enter Name">
+<input id="roll" placeholder="Enter Roll Number">
+
+<button onclick="getResult()">View Result</button>
+
+<div class="result" id="resultBox"></div>
+
+</div>
+
+<script>
+
+function getResult(){
+
+let name=document.getElementById("name").value;
+let roll=document.getElementById("roll").value;
+
+fetch(`/api/student/result/${name}/${roll}`)
+.then(res=>res.json())
+.then(data=>{
+
+if(data.status==="NOT_FOUND"){
+
+document.getElementById("resultBox").innerHTML=
+"Result not found or not yet reviewed.";
+
+return;
+
+}
+
+document.getElementById("resultBox").innerHTML=`
+
+<h3>Student Report</h3>
+
+Score: ${data.score}% <br>
+Correct: ${data.correct}<br>
+Wrong: ${data.wrong}<br>
+Skipped: ${data.skipped}<br>
+
+Violations: ${data.violations}<br>
+Cheating %: ${data.cheating}<br>
+Risk Level: ${data.risk}<br>
+
+<h2>FINAL RESULT: ${data.result}</h2>
+
+`;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>

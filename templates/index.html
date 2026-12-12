@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExamPortal — Online Examination System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: rgba(99,179,237,0.15);
+    --accent: #63b3ed;
+    --accent2: #f6ad55;
+    --danger: #fc8181;
+    --success: #68d391;
+    --text: #e2e8f0;
+    --muted: #718096;
+    --glow: rgba(99,179,237,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(99,179,237,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,179,237,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: flex; }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+  }
+
+  .login-container {
+    width: 100%;
+    max-width: 420px;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--accent), #4299e1);
+    border-radius: 16px;
+    margin-bottom: 1rem;
+    font-size: 1.8rem;
+    box-shadow: 0 0 40px var(--glow);
+  }
+
+  .logo h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .logo p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+  }
+
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+
+  .form-group {
+    margin-bottom: 1.2rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99,179,237,0.15);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 0.85rem;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #4299e1);
+    color: #fff;
+    margin-top: 0.5rem;
+    box-shadow: 0 4px 20px rgba(99,179,237,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(99,179,237,0.4);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 0.8rem;
+    margin-top: 0.8rem;
+    text-align: center;
+    display: none;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .hint {
+    margin-top: 1.5rem;
+    padding: 0.8rem 1rem;
+    background: rgba(99,179,237,0.05);
+    border: 1px solid rgba(99,179,237,0.1);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.6;
+  }
+
+  /* ===== EXAM PAGE ===== */
+  #examPage {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .exam-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .exam-header .logo-sm {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .exam-header .logo-sm .mark {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), #4299e1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+
+  .exam-header .logo-sm span {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+  }
+
+  .exam-meta {
+    text-align: center;
+  }
+
+  .exam-meta h2 {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .exam-meta p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .timer-display {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--surface2);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .timer-icon { font-size: 1.1rem; }
+
+  .timer-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 60px;
+    transition: color 0.3s;
+  }
+
+  .timer-value.warning { color: var(--accent2); }
+  .timer-value.danger { color: var(--danger); animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .exam-body {
+    flex: 1;
+    display: flex;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 2rem;
+    gap: 2rem;
+  }
+
+  /* Progress sidebar */
+  .question-nav {
+    width: 200px;
+    flex-shrink: 0;
+  }
+
+  .question-nav h3 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+  }
+
+  .q-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+
+  .q-dot:hover { border-color: var(--accent); color: var(--accent); }
+  .q-dot.current { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .q-dot.answered { background: rgba(104,211,145,0.15); border-color: var(--success); color: var(--success); }
+
+  .progress-wrap {
+    margin-top: 1.2rem;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 0.4rem;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* Main question area */
+  .question-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .q-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.8rem;
+  }
+
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    font-weight: 400;
+    margin-bottom: 1.5rem;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+  }
+
+  .option:hover {
+    border-color: var(--accent);
+    background: rgba(99,179,237,0.05);
+  }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: rgba(99,179,237,0.1);
+  }
+
+  .option.selected .opt-marker {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .opt-marker {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .btn-nav {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-nav:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .btn-submit {
+    flex: 1;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--success), #48bb78);
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(104,211,145,0.3);
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(104,211,145,0.4);
+  }
+
+  /* ===== RESULT PAGE ===== */
+  #resultPage {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+  }
+
+  .result-container {
+    width: 100%;
+    max-width: 560px;
+    animation: fadeUp 0.6s ease forwards;
+    text-align: center;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .score-ring {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    margin: 0 auto 2rem;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-pct {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .score-pct-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-subtitle {
+    color: var(--muted);
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+  }
+
+  .stat-card .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .correct-color { color: var(--success); }
+  .wrong-color { color: var(--danger); }
+  .skip-color { color: var(--muted); }
+
+  .review-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    text-align: left;
+  }
+
+  .review-section h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1rem;
+  }
+
+  .review-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 0.85rem;
+  }
+
+  .review-item:last-child { border-bottom: none; }
+
+  .review-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .badge-correct { background: rgba(104,211,145,0.15); color: var(--success); }
+  .badge-wrong { background: rgba(252,129,129,0.15); color: var(--danger); }
+  .badge-skip { background: rgba(113,128,150,0.15); color: var(--muted); }
+
+  .review-text { flex: 1; line-height: 1.4; }
+  .review-text .q { color: var(--muted); margin-bottom: 0.2rem; }
+  .review-text .ans { font-size: 0.78rem; }
+  .review-text .ans span { font-family: 'DM Mono', monospace; }
+
+  .btn-restart {
+    width: 100%;
+    padding: 0.9rem;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #4299e1);
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(99,179,237,0.3);
+    letter-spacing: 0.02em;
+  }
+
+  .btn-restart:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(99,179,237,0.4);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .modal h2 { font-family: 'DM Serif Display', serif; font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+  .modal-buttons { display: flex; gap: 0.8rem; }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 0.75rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--accent); }
+
+  .btn-confirm {
+    flex: 1;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, var(--success), #48bb78);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-confirm:hover { transform: translateY(-1px); }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .exam-body { flex-direction: column; padding: 1rem; }
+    .question-nav { width: 100%; }
+    .q-grid { grid-template-columns: repeat(8, 1fr); }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .exam-header { padding: 0.8rem 1rem; }
+    .exam-meta h2 { font-size: 0.8rem; }
+    .exam-meta p { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="page active" id="loginPage">
+  <div class="login-container">
+    <div class="logo">
+      <div class="logo-mark">📋</div>
+      <h1>ExamPortal</h1>
+      <p>// secure online examination system</p>
+    </div>
+    <!-- Role Selection Card -->
+<div class="card" id="roleSelection">
+  <h2>Select Role</h2>
+
+  <button class="btn btn-primary" onclick="selectRole('student')">
+    Student Login
+  </button>
+
+  <button class="btn btn-primary" onclick="selectRole('admin')" style="margin-top:10px;">
+    Admin Login
+  </button>
+
+  <button class="btn btn-primary" onclick="openResultDashboard()" style="margin-top:10px;">
+    Result Dashboard
+  </button>
+
+</div>
+
+<!-- Student Login Card -->
+<div class="card" id="studentLogin" style="display:none;">
+  <h2>Student Sign In</h2>
+
+  <div class="form-group">
+<label>Name</label>
+<input type="text" id="username" placeholder="Enter your name">
+</div>
+
+<div class="form-group">
+<label>Roll Number</label>
+<input type="text" id="rollno" placeholder="Enter your roll number">
+</div>
+
+<div class="form-group">
+<label>Password</label>
+<input type="password" id="password" placeholder="Enter your password">
+</div>
+  <button class="btn btn-primary" onclick="handleLogin()">
+    Begin Examination →
+  </button>
+
+  <div class="error-msg" id="loginError">
+    ⚠ Invalid credentials. Please try again.
+  </div>
+</div>
+      <!-- Admin Login Card -->
+<div class="card" id="adminLogin" style="display:none;">
+  <h2>Admin Login</h2>
+
+  <div class="form-group">
+    <label>Admin Password</label>
+    <input type="password" id="adminPassword" placeholder="Enter admin password">
+  </div>
+
+  <button class="btn btn-primary" onclick="verifyAdmin()">
+    Access Admin Panel →
+  </button>
+
+  <div class="error-msg" id="adminError"></div>
+</div>
+</div>  <!-- close login-container -->
+</div>  <!-- close loginPage -->
+<!-- ===== EXAM PAGE ===== -->
+<div class="page" id="examPage">
+  <div class="exam-header">
+    <div class="logo-sm">
+      <div class="mark">📋</div>
+      <span>ExamPortal</span>
+    </div>
+    <div class="exam-meta">
+      <h2>General Knowledge Quiz</h2>
+      <p id="studentNameDisplay">Loading...</p>
+    </div>
+    <div class="timer-display">
+      <span class="timer-icon">⏱</span>
+      <span class="timer-value" id="timerValue">15:00</span>
+    </div>
+    <button onclick="pauseExam()">Pause Exam</button>
+<button onclick="resumeExam()">Resume Exam</button>
+  </div>
+
+  <div class="exam-body">
+    <div class="question-nav">
+      <h3>Questions</h3>
+      <div class="q-grid" id="qGrid"></div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Progress</span>
+          <span id="progressCount">0/10</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-area">
+      <div class="question-card" id="questionCard">
+        <div class="q-number" id="qNumber">Question 1 of 10</div>
+        <div class="q-text" id="qText"></div>
+        <div class="options-list" id="optionsList"></div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-nav" id="btnPrev" onclick="navigate(-1)">← Previous</button>
+        <button class="btn-nav" id="btnNext" onclick="navigate(1)">Next →</button>
+        <button class="btn-submit" onclick="confirmSubmit()">Submit Exam ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESULT PAGE ===== -->
+<div class="page" id="resultPage">
+  <div class="result-container">
+    <div class="score-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(99,179,237,0.1)" stroke-width="10"/>
+        <circle cx="80" cy="80" r="68" fill="none" stroke="url(#scoreGrad)" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="427" stroke-dashoffset="427" id="scoreCircle"/>
+        <defs>
+          <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#63b3ed"/>
+            <stop offset="100%" stop-color="#68d391"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="score-ring-text">
+        <div class="score-pct" id="scorePct">0%</div>
+        <div class="score-pct-label">Score</div>
+      </div>
+    </div>
+
+    <div class="result-title" id="resultTitle">Exam Complete!</div>
+    <div class="result-subtitle" id="resultSubtitle">Here's how you performed</div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value correct-color" id="statCorrect">0</div>
+        <div class="stat-label">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value wrong-color" id="statWrong">0</div>
+        <div class="stat-label">Wrong</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value skip-color" id="statSkipped">0</div>
+        <div class="stat-label">Skipped</div>
+      </div>
+    </div>
+
+    <div class="review-section">
+      <h3>Answer Review</h3>
+      <div id="reviewList"></div>
+    </div>
+
+    <button class="btn-restart" onclick="restart()">↩ Return to Login</button>
+  </div>
+</div>
+
+<!-- Submit Confirm Modal -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal">
+    <h2>Submit Exam?</h2>
+    <p>You have answered <span id="modalAnswered">0</span> out of 10 questions. Are you sure you want to submit?</p>
+    <div class="modal-buttons">
+      <button class="btn-cancel" onclick="closeModal()">Review More</button>
+      <button class="btn-confirm" onclick="submitExam()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "What is the capital city of Japan?",
+    options: ["Beijing", "Seoul", "Tokyo", "Bangkok"],
+    correct: 2
+  },
+  {
+    q: "Which planet is known as the 'Red Planet'?",
+    options: ["Venus", "Mars", "Jupiter", "Saturn"],
+    correct: 1
+  },
+  {
+    q: "Who painted the Mona Lisa?",
+    options: ["Vincent van Gogh", "Pablo Picasso", "Michelangelo", "Leonardo da Vinci"],
+    correct: 3
+  },
+  {
+    q: "What is the chemical symbol for Gold?",
+    options: ["Ag", "Au", "Go", "Gd"],
+    correct: 1
+  },
+  {
+    q: "Which ocean is the largest in the world?",
+    options: ["Atlantic", "Indian", "Arctic", "Pacific"],
+    correct: 3
+  },
+  {
+    q: "How many sides does a hexagon have?",
+    options: ["5", "6", "7", "8"],
+    correct: 1
+  },
+  {
+    q: "In what year did World War II end?",
+    options: ["1943", "1944", "1945", "1946"],
+    correct: 2
+  },
+  {
+    q: "What is the fastest land animal?",
+    options: ["Lion", "Horse", "Cheetah", "Greyhound"],
+    correct: 2
+  },
+  {
+    q: "Which element has the atomic number 1?",
+    options: ["Helium", "Oxygen", "Carbon", "Hydrogen"],
+    correct: 3
+  },
+  {
+    q: "What is 15% of 200?",
+    options: ["25", "30", "35", "40"],
+    correct: 1
+  }
+];
+
+const TOTAL_TIME = 15 * 60; 
+let studentName = '';
+let studentRoll = '';
+let currentQ = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let timerInterval = null;
+let timeLeft = TOTAL_TIME;
+// ===== PROCTORING VARIABLES =====
+let violationCount = 0;
+let examMonitoringActive = false;
+let examPaused = false;
+function selectRole(role) {
+
+  document.getElementById("roleSelection").style.display = "none";
+
+  if (role === "student") {
+    document.getElementById("studentLogin").style.display = "block";
+  }
+
+  if (role === "admin") {
+    document.getElementById("adminLogin").style.display = "block";
+  }
+}
+// ===== LOGIN =====
+function handleLogin() {
+  const u = document.getElementById('username').value.trim();
+  const r = document.getElementById('rollno').value.trim();
+  const p = document.getElementById('password').value.trim();
+  const err = document.getElementById('loginError');
+
+  if (u !== "" && p === "exam123") {
+    err.style.display = 'none';
+    studentName = u;
+    studentRoll = r;
+    startExam();
+} else {
+    err.style.display = 'block';
+    document.getElementById('password').value = '';
+    document.getElementById('password').focus();
+}
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+
+  const passwordField = document.getElementById('password');
+  const usernameField = document.getElementById('username');
+
+  if (passwordField) {
+    passwordField.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleLogin();
+    });
+  }
+
+  if (usernameField) {
+    usernameField.addEventListener('keydown', e => {
+      if (e.key === 'Enter') passwordField.focus();
+    });
+  }
+
+});
+
+function verifyAdmin() {
+
+  const password = document.getElementById("adminPassword").value;
+
+  if (password === "admin123") {
+    window.location.href = "/admin";
+  } else {
+    document.getElementById("adminError").innerText =
+      "Incorrect Admin Password!";
+  }
+}
+// ===== EXAM =====
+function startExam() {
+  showPage('examPage');
+  document.getElementById('studentNameDisplay').textContent = `Logged in as: ${studentName}`;
+  answers = new Array(QUESTIONS.length).fill(null);
+  currentQ = 0;
+  timeLeft = TOTAL_TIME;
+  buildQGrid();
+  renderQuestion();
+  startTimer();
+    // Activate monitoring
+  violationCount = 0;
+  examMonitoringActive = true;
+
+  const badge = document.getElementById("violationBadge");
+  badge.innerHTML = "Violations: 0";
+  badge.style.display = "block";
+
+  fetch("/start_exam", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+        student_id: studentName
+    })
+});
+}
+function pauseExam(){
+
+let password = prompt("Enter Invigilator Password");
+
+if(password === "admin123"){
+
+fetch("/pause_exam",{method:"POST"});
+
+examPaused = true;
+
+clearInterval(timerInterval);
+
+document.getElementById("pauseOverlay").style.display="flex";
+
+alert("Exam Paused");
+
+}else{
+
+alert("Incorrect Password");
+
+}
+
+}
+function resumeExam(){
+
+let password = prompt("Enter Invigilator Password");
+
+if(password === "admin123"){
+
+fetch("/resume_exam",{method:"POST"});
+
+examPaused = false;
+
+startTimer();
+
+document.getElementById("pauseOverlay").style.display="none";
+
+alert("Exam Resumed");
+
+}else{
+
+alert("Incorrect Password");
+
+}
+
+}
+
+function buildQGrid() {
+  const grid = document.getElementById('qGrid');
+  grid.innerHTML = '';
+  QUESTIONS.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot';
+    dot.textContent = i + 1;
+    dot.id = `qdot-${i}`;
+    dot.onclick = () => { currentQ = i; renderQuestion(); };
+    grid.appendChild(dot);
+  });
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('qNumber').textContent = `Question ${currentQ + 1} of ${QUESTIONS.length}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const opts = document.getElementById('optionsList');
+  opts.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[currentQ] === i ? ' selected' : '');
+    div.innerHTML = `
+  <div class="opt-marker">${labels[i]}</div>
+  <span>${opt}</span>
+`;
+    div.onclick = () => selectAnswer(i);
+    opts.appendChild(div);
+  });
+
+  // Trigger animation
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeIn 0.3s ease';
+
+  // Update nav dots
+  document.querySelectorAll('.q-dot').forEach((dot, i) => {
+    dot.className = 'q-dot';
+    if (i === currentQ) dot.classList.add('current');
+    else if (answers[i] !== null) dot.classList.add('answered');
+  });
+
+  // Nav buttons
+  document.getElementById('btnPrev').disabled = currentQ === 0;
+  document.getElementById('btnNext').disabled = currentQ === QUESTIONS.length - 1;
+
+  updateProgress();
+}
+
+function selectAnswer(idx) {
+
+if(examPaused) return;
+
+answers[currentQ] = idx;
+renderQuestion();
+
+}
+function navigate(dir) {
+
+if(examPaused) return;
+
+currentQ = Math.max(0, Math.min(QUESTIONS.length - 1, currentQ + dir));
+renderQuestion();
+
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progressCount').textContent = `${answered}/${QUESTIONS.length}`;
+  document.getElementById('progressFill').style.width = `${(answered / QUESTIONS.length) * 100}%`;
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      autoSubmit();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const el = document.getElementById('timerValue');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer-value';
+  if (timeLeft <= 60) el.classList.add('danger');
+  else if (timeLeft <= 180) el.classList.add('warning');
+}
+
+function confirmSubmit() {
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('modalAnswered').textContent = answered;
+  document.getElementById('submitModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('submitModal').classList.remove('active');
+}
+
+function autoSubmit() {
+  document.getElementById('submitModal').classList.remove('active');
+  submitExam();
+}
+
+function submitExam() {
+  fetch("/stop_exam", { method: "POST" });
+  examMonitoringActive = false;
+  document.getElementById("violationBadge").style.display = "none";
+  closeModal();
+  clearInterval(timerInterval);
+  calculateResults();
+}
+
+// ===== RESULTS =====
+function calculateResults() {
+  let correct = 0, wrong = 0, skipped = 0;
+
+  answers.forEach((ans, i) => {
+    if (ans === null) skipped++;
+    else if (ans === QUESTIONS[i].correct) correct++;
+    else wrong++;
+  });
+
+  const pct = Math.round((correct / QUESTIONS.length) * 100);
+  // SEND RESULT TO BACKEND
+fetch("/submit_exam", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+        name: studentName,
+        roll_no: studentRoll,
+        percentage: pct,
+        correct: correct,
+        wrong: wrong,
+        skipped: skipped,
+        time_taken: TOTAL_TIME - timeLeft
+    })
+});
+
+  // Grade message
+  let title, subtitle;
+  if (pct >= 90) { title = "Outstanding! 🏆"; subtitle = "You're among the top performers. Exceptional work!"; }
+  else if (pct >= 75) { title = "Well Done! 🎉"; subtitle = "Great performance. Keep up the excellent work!"; }
+  else if (pct >= 60) { title = "Good Job! 👍"; subtitle = "A solid performance. Review the missed questions."; }
+  else if (pct >= 40) { title = "Keep Practicing 📚"; subtitle = "There's room to improve. Review the material and try again."; }
+  else { title = "Keep Going 💪"; subtitle = "Don't give up! Revise the topics and retake the exam."; }
+
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSubtitle').textContent = subtitle;
+  document.getElementById('scorePct').textContent = `${pct}%`;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statSkipped').textContent = skipped;
+
+  // Animate ring
+  setTimeout(() => {
+    const circle = document.getElementById('scoreCircle');
+    const circumference = 427;
+    const offset = circumference - (pct / 100) * circumference;
+    circle.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+    circle.style.strokeDashoffset = offset;
+  }, 300);
+
+  // Build review
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  QUESTIONS.forEach((q, i) => {
+    const ans = answers[i];
+    const isCorrect = ans === q.correct;
+    const isSkipped = ans === null;
+
+    const item = document.createElement('div');
+    item.className = 'review-item';
+
+    let badgeClass, badgeIcon;
+    if (isSkipped) { badgeClass = 'badge-skip'; badgeIcon = '–'; }
+    else if (isCorrect) { badgeClass = 'badge-correct'; badgeIcon = '✓'; }
+    else { badgeClass = 'badge-wrong'; badgeIcon = '✗'; }
+
+    let ansText;
+    if (isSkipped) ansText = '<span style="color:var(--muted)">Not answered</span>';
+    else if (isCorrect)
+  ansText = `<span style="color:var(--success)">${labels[ans]}: ${q.options[ans]}</span>`;
+   else
+  ansText = `Your: 
+    <span style="color:var(--danger)">${labels[ans]}: ${q.options[ans]}</span> 
+    → Correct: 
+    <span style="color:var(--success)">${labels[q.correct]}: ${q.options[q.correct]}</span>`;
+    item.innerHTML = `
+      <div class="review-badge ${badgeClass}">${badgeIcon}</div>
+      <div class="review-text">
+        <div class="q">Q${i + 1}: ${q.q}</div>
+        <div class="ans"><span>${ansText}</span></div>
+      </div>
+    `;
+    reviewList.appendChild(item);
+  });
+
+  showPage('resultPage');
+}
+
+// ===== UTILS =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function restart() {
+  clearInterval(timerInterval);
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  showPage('loginPage');
+}
+// ===== TAB SWITCH DETECTION =====
+
+function showViolation(reason) {
+
+  if (!examMonitoringActive) return;
+
+  violationCount++;
+
+  const badge = document.getElementById("violationBadge");
+  const box = document.getElementById("warningBox");
+
+  const time = new Date().toLocaleTimeString();
+
+  badge.innerHTML = "Violations: " + violationCount;
+
+  box.innerHTML = `
+    ⚠ CHEATING DETECTED<br>
+    ${reason}<br>
+    Time: ${time}
+  `;
+
+  box.style.right = "20px";
+  box.style.opacity = "1";
+
+  setTimeout(() => {
+    box.style.right = "-400px";
+    box.style.opacity = "0";
+  }, 6000);
+
+ fetch("/log_violation", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+      student_id: studentName,
+      type: "tab_switch",
+      reason: reason
+  })
+});
+}
+
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    showViolation("Tab Switched / Window Minimized");
+  }
+});
+let lastTimestampSeen = null;
+
+function checkForNewViolations() {
+
+    if (!examMonitoringActive) return;
+
+    fetch("/latest_violation")
+  .then(res => {
+    if (!res.ok) throw new Error("Server not reachable");
+    return res.json();
+  })
+  .then(data => {
+
+            if (!data.exists) return;
+
+            if (data.timestamp !== lastTimestampSeen) {
+
+                lastTimestampSeen = data.timestamp;
+
+                violationCount++;
+
+                const badge = document.getElementById("violationBadge");
+                const box = document.getElementById("warningBox");
+
+                badge.innerHTML = "Violations: " + violationCount;
+
+                box.innerHTML = `
+                    ⚠ CHEATING DETECTED<br>
+                    ${data.reason}<br>
+                    Time: ${data.timestamp}
+                `;
+
+                box.style.right = "20px";
+                box.style.opacity = "1";
+
+                setTimeout(() => {
+                    box.style.right = "-400px";
+                    box.style.opacity = "0";
+                }, 4000);
+            }
+
+        });
+        
+}
+
+// Check every 2 seconds
+setInterval(() => {
+  if (examMonitoringActive) {
+    checkForNewViolations();
+  }
+}, 1000);
+function openResultDashboard(){
+    window.location.href = "/result";
+}
+</script>
+<!-- ===== PROCTORING SYSTEM ===== -->
+
+<div id="violationBadge" style="
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: black;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    z-index: 9999;
+    display: none;">
+    Violations: 0
+</div>
+
+<div id="warningBox" style="
+    position: fixed;
+    top: 20px;
+    right: -400px;
+    background: #fc8181;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-weight: bold;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    transition: right 0.6s ease, opacity 0.6s ease;
+    opacity: 0;
+    z-index: 9999;">
+</div>
+<div id="pauseOverlay" style="
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+color:white;
+display:none;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+font-size:30px;
+z-index:9999;
+">
+
+Exam Paused — Please Wait
+
+<button onclick="resumeExam()" style="
+margin-top:20px;
+padding:10px 25px;
+font-size:18px;
+cursor:pointer;
+">
+Resume Exam
+</button>
+
+</div>
+</body>
+</html>
